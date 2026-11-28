@@ -1,0 +1,133 @@
+import sys
+from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
+    QSlider, QDoubleSpinBox,QHBoxLayout, QVBoxLayout, QGridLayout)
+from PySide6.QtCore import Qt
+
+
+class HeatTransfer(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setupUI()
+
+    def setupUI(self):
+        self.setWindowTitle("Heat Transfer")
+        self.resize(650, 420)
+
+        main_layout = QVBoxLayout()
+
+        top_layout = QHBoxLayout()
+
+        self.left_slider = QSlider(Qt.Vertical)
+        self.left_slider.setRange(0, 200)
+        self.left_slider.setValue(200)
+
+
+        self.left_body_label = QLabel()
+        self.left_body_label.setFixedSize(120, 180)
+        self.left_body_label.setStyleSheet("background-color: rgb(255, 0, 0);")
+
+
+        center_top_layout = QVBoxLayout()
+        self.conductivity_label = QLabel("Conductivity")
+        self.conductivity_label.setAlignment(Qt.AlignCenter)
+
+        self.conductivity_spin = QDoubleSpinBox()
+        self.conductivity_spin.setRange(0.01, 100.0)
+        self.conductivity_spin.setValue(1.00)
+        self.conductivity_spin.setSuffix(" J/s°C")
+
+        self.connector_label = QLabel()
+        self.connector_label.setFixedHeight(30)
+        self.connector_label.setStyleSheet("background-color: gray;")
+
+        center_top_layout.addWidget(self.conductivity_label)
+        center_top_layout.addWidget(self.conductivity_spin)
+        center_top_layout.addWidget(self.connector_label)
+
+        self.right_body_label = QLabel()
+        self.right_body_label.setFixedSize(120, 180)
+        self.right_body_label.setStyleSheet("background-color: rgb(0, 0, 0);")
+
+        self.right_slider = QSlider(Qt.Vertical)
+        self.right_slider.setRange(0, 200)
+        self.right_slider.setValue(0)
+
+        top_layout.addWidget(self.left_slider)
+        top_layout.addWidget(self.left_body_label)
+        top_layout.addLayout(center_top_layout)
+        top_layout.addWidget(self.right_body_label)
+        top_layout.addWidget(self.right_slider)
+
+    
+        bottom_layout = QHBoxLayout()
+
+        left_grid = QGridLayout()
+        self.left_temp_label = QLabel("200.0 °C")
+        self.left_temp_label.setAlignment(Qt.AlignCenter)
+        self.left_temp_label.setStyleSheet("background-color: black; border: 1px solid gray;")
+
+        self.left_mass_spin = QDoubleSpinBox()
+        self.left_mass_spin.setRange(0.01, 1000.0)
+        self.left_mass_spin.setValue(10.00)
+        self.left_mass_spin.setSuffix(" kg")
+
+        self.left_hcap_spin = QDoubleSpinBox()
+        self.left_hcap_spin.setRange(0.01, 100.0)
+        self.left_hcap_spin.setValue(0.40)
+        self.left_hcap_spin.setSuffix(" J/kg°C")
+
+        left_grid.addWidget(QLabel("Temp."), 0, 0)
+        left_grid.addWidget(self.left_temp_label, 0, 1)
+        left_grid.addWidget(QLabel("Mass"), 1, 0)
+        left_grid.addWidget(self.left_mass_spin, 1, 1)
+        left_grid.addWidget(QLabel("H. Cap."), 2, 0)
+        left_grid.addWidget(self.left_hcap_spin, 2, 1)
+
+        buttons_layout = QVBoxLayout()
+        self.start_button = QPushButton("Start")
+        self.start_button.setCheckable(True)  
+
+        self.graphs_button = QPushButton("Graphs")
+        self.about_button = QPushButton("About")
+
+        buttons_layout.addWidget(self.start_button)
+        buttons_layout.addWidget(self.graphs_button)
+        buttons_layout.addWidget(self.about_button)
+
+        
+        right_grid = QGridLayout()
+        self.right_temp_label = QLabel("0.0 °C")
+        self.right_temp_label.setAlignment(Qt.AlignCenter)
+        self.right_temp_label.setStyleSheet("background-color: lightgray; border: 1px solid gray;")
+
+        self.right_mass_spin = QDoubleSpinBox()
+        self.right_mass_spin.setRange(0.01, 1000.0)
+        self.right_mass_spin.setValue(10.00)
+        self.right_mass_spin.setSuffix(" kg")
+
+        self.right_hcap_spin = QDoubleSpinBox()
+        self.right_hcap_spin.setRange(0.01, 100.0)
+        self.right_hcap_spin.setValue(0.40)
+        self.right_hcap_spin.setSuffix(" J/kg°C")
+
+        right_grid.addWidget(self.right_temp_label, 0, 0)
+        right_grid.addWidget(QLabel("Temp."), 0, 1)
+        right_grid.addWidget(self.right_mass_spin, 1, 0)
+        right_grid.addWidget(QLabel("Mass"), 1, 1)
+        right_grid.addWidget(self.right_hcap_spin, 2, 0)
+        right_grid.addWidget(QLabel("H. Cap."), 2, 1)
+
+        bottom_layout.addLayout(left_grid)
+        bottom_layout.addLayout(buttons_layout)
+        bottom_layout.addLayout(right_grid)
+
+        main_layout.addLayout(top_layout)
+        main_layout.addLayout(bottom_layout)
+        self.setLayout(main_layout)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = HeatTransfer()
+    window.show()
+    sys.exit(app.exec())
