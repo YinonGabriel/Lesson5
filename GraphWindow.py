@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import (QWidget, QPushButton, QComboBox,
-    QHBoxLayout, QVBoxLayout)
+    QHBoxLayout, QVBoxLayout,QFileDialog)
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
+import csv
 
 class GraphWindow(QWidget):
     def __init__(self, main_window):
@@ -31,6 +32,7 @@ class GraphWindow(QWidget):
         self.clear_button = QPushButton("Clear")
         self.clear_button.clicked.connect(self.clear_graph)
         self.export_button = QPushButton("Export to CSV")
+        self.export_button.clicked.connect(self.export_to_csv)
 
         controls_layout.addWidget(self.body_combo)
         controls_layout.addWidget(self.draw_button)
@@ -65,3 +67,22 @@ class GraphWindow(QWidget):
         self.ax.set_xlabel("Time (s)")
         self.ax.set_ylabel("Temperature (°C)")
         self.canvas.draw()
+
+    def export_to_csv(self):
+        times = self.main_window.time_history
+        temps1 = self.main_window.body1_temp_history
+        temps2 = self.main_window.body2_temp_history
+        if len(times) == 0:
+            return
+
+        file_path, _ = QFileDialog.getSaveFileName(self,"Save Simulation Data","heat_transfer_data.csv","CSV Files (*.csv)")
+
+        if not file_path:
+            return
+
+        with open(file_path, mode="w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["Time (s)", "Body 1 Temp (C)", "Body 2 Temp (C)"])
+
+            for i in range(len(times)):
+                writer.writerow([round(times[i], 2),round(temps1[i], 2),round(temps2[i], 2)])
