@@ -27,7 +27,9 @@ class GraphWindow(QWidget):
         self.body_combo.addItems(["Body 1", "Body 2"])
 
         self.draw_button = QPushButton("Draw")
+        self.draw_button.clicked.connect(self.draw_graph)
         self.clear_button = QPushButton("Clear")
+        self.clear_button.clicked.connect(self.clear_graph)
         self.export_button = QPushButton("Export to CSV")
 
         controls_layout.addWidget(self.body_combo)
@@ -40,3 +42,26 @@ class GraphWindow(QWidget):
         main_layout.addLayout(controls_layout, stretch=1)
 
         self.setLayout(main_layout)
+
+    def draw_graph(self):
+        times = self.main_window.time_history
+
+        if len(times) == 0:
+            return
+        selected_body = self.body_combo.currentText()
+
+        if selected_body == "Body 1":
+            temps = self.main_window.body1_temp_history
+            self.ax.plot(times, temps, label="Body 1")
+        else:
+            temps = self.main_window.body2_temp_history
+            self.ax.plot(times, temps, label="Body 2")
+
+        self.ax.legend()
+        self.canvas.draw()
+
+    def clear_graph(self):
+        self.ax.clear()
+        self.ax.set_xlabel("Time (s)")
+        self.ax.set_ylabel("Temperature (°C)")
+        self.canvas.draw()
