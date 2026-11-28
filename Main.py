@@ -1,9 +1,11 @@
 import sys
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
-    QSlider, QDoubleSpinBox,QHBoxLayout, QVBoxLayout, QGridLayout)
-from PySide6.QtCore import Qt
+    QSlider, QDoubleSpinBox, QHBoxLayout, QVBoxLayout, QGridLayout)
+from PySide6.QtCore import Qt, QTimer
 from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
+from body import Body
+
 
 
 class HeatTransfer(QWidget):
@@ -11,6 +13,16 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.about_window = AboutWindow()
         self.graph_window = GraphWindow(self)
+
+        self.dt = 0.05  
+        self.current_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+
+        self.timer = QTimer()
+        self.timer.setInterval(50)
+        self.timer.timeout.connect(self.timer_method)
         self.setupUI()
 
     def setupUI(self):
@@ -91,7 +103,8 @@ class HeatTransfer(QWidget):
 
         buttons_layout = QVBoxLayout()
         self.start_button = QPushButton("Start")
-        self.start_button.setCheckable(True)  
+        self.start_button.setCheckable(True)
+        self.start_button.clicked.connect(self.start_stop_button_method)
 
         self.graphs_button = QPushButton("Graphs")
         self.graphs_button.clicked.connect(self.graph_window.show)
@@ -145,6 +158,53 @@ class HeatTransfer(QWidget):
         self.right_temp_label.setText(f"{temp:.1f} °C")
         red = int((temp / 200) * 255)
         self.right_body_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+
+    def start_stop_button_method(self):
+        if self.start_button.isChecked():
+            self.start_button.setText("Stop")
+
+            self.body1 = Body(self.left_mass_spin.value(),self.left_hcap_spin.value(),self.left_slider.value())
+            self.body2 = Body(self.right_mass_spin.value(),self.right_hcap_spin.value(),self.right_slider.value())
+            self.conductivity = self.conductivity_spin.value()
+
+            self.current_time = 0.0
+            self.time_history = [0.0]
+            self.body1_temp_history = [self.body1.temperature]
+            self.body2_temp_history = [self.body2.temperature]
+
+            self.timer.start()
+        else:
+            self.start_button.setText("Start")
+            self.timer.stop()
+
+    def timer_method(self):
+        t1 = self.body1.temperature
+        t2 = self.body2.temperature
+
+        i1 = self.conductivity * (t2 - t1)
+        i2 = self.conductivity * (t1 - t2)
+
+        dq1 = i1 * self.dt
+        dq2 = i2 * self.dt
+
+        new_t1 = self.body1.add_heat(dq1)
+        new_t2 = self.body2.add_heat(dq2)
+
+        self.current_time += self.dt
+        self.time_history.append(self.current_time)
+        self.body1_temp_history.append(new_t1)
+        self.body2_temp_history.append(new_t2)
+
+        self.left_slider.setValue(round(new_t1))
+        self.right_slider.setValue(round(new_t2))
+
+        self.left_temp_label.setText(f"{new_t1:.1f} °C")
+        self.right_temp_label.setText(f"{new_t2:.1f} °C")
+
+        red1 = int((new_t1 / 200) * 255)
+        red2 = int((new_t2 / 200) * 255)
+        self.left_body_label.setStyleSheet(f"background-color: rgb({red1}, 0, 0);")
+        self.right_body_label.setStyleSheet(f"background-color: rgb({red2}, 0, 0);")
 
 
 if __name__ == "__main__":
