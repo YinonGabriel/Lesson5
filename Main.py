@@ -3,12 +3,14 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
     QSlider, QDoubleSpinBox,QHBoxLayout, QVBoxLayout, QGridLayout)
 from PySide6.QtCore import Qt
 from AboutWindow import AboutWindow
+from GraphWindow import GraphWindow
 
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.about_window = AboutWindow()
+        self.graph_window = GraphWindow(self)
         self.setupUI()
 
     def setupUI(self):
@@ -22,6 +24,7 @@ class HeatTransfer(QWidget):
         self.left_slider = QSlider(Qt.Vertical)
         self.left_slider.setRange(0, 200)
         self.left_slider.setValue(200)
+        self.left_slider.valueChanged.connect(self.left_temperature_changed)
 
 
         self.left_body_label = QLabel()
@@ -53,6 +56,7 @@ class HeatTransfer(QWidget):
         self.right_slider = QSlider(Qt.Vertical)
         self.right_slider.setRange(0, 200)
         self.right_slider.setValue(0)
+        self.right_slider.valueChanged.connect(self.right_temperature_changed)
 
         top_layout.addWidget(self.left_slider)
         top_layout.addWidget(self.left_body_label)
@@ -90,8 +94,10 @@ class HeatTransfer(QWidget):
         self.start_button.setCheckable(True)  
 
         self.graphs_button = QPushButton("Graphs")
+        self.graphs_button.clicked.connect(self.graph_window.show)
         self.about_button = QPushButton("About")
         self.about_button.clicked.connect(self.about_window.show)
+
 
         buttons_layout.addWidget(self.start_button)
         buttons_layout.addWidget(self.graphs_button)
@@ -127,6 +133,18 @@ class HeatTransfer(QWidget):
         main_layout.addLayout(top_layout)
         main_layout.addLayout(bottom_layout)
         self.setLayout(main_layout)
+
+    def left_temperature_changed(self):
+        temp = self.left_slider.value()
+        self.left_temp_label.setText(f"{temp:.1f} °C")
+        red = int((temp / 200) * 255)
+        self.left_body_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+
+    def right_temperature_changed(self):
+        temp = self.right_slider.value()
+        self.right_temp_label.setText(f"{temp:.1f} °C")
+        red = int((temp / 200) * 255)
+        self.right_body_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
 
 
 if __name__ == "__main__":
