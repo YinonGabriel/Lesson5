@@ -2,11 +2,13 @@ import sys
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton,
     QSlider, QDoubleSpinBox,QHBoxLayout, QVBoxLayout, QGridLayout)
 from PySide6.QtCore import Qt
+from AboutWindow import AboutWindow
 
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
+        self.about_window = AboutWindow()
         self.setupUI()
 
     def setupUI(self):
@@ -89,6 +91,7 @@ class HeatTransfer(QWidget):
 
         self.graphs_button = QPushButton("Graphs")
         self.about_button = QPushButton("About")
+        self.about_button.clicked.connect(self.about_window.show)
 
         buttons_layout.addWidget(self.start_button)
         buttons_layout.addWidget(self.graphs_button)
@@ -98,7 +101,7 @@ class HeatTransfer(QWidget):
         right_grid = QGridLayout()
         self.right_temp_label = QLabel("0.0 °C")
         self.right_temp_label.setAlignment(Qt.AlignCenter)
-        self.right_temp_label.setStyleSheet("background-color: lightgray; border: 1px solid gray;")
+        self.right_temp_label.setStyleSheet("background-color: black; border: 1px solid gray;")
 
         self.right_mass_spin = QDoubleSpinBox()
         self.right_mass_spin.setRange(0.01, 1000.0)

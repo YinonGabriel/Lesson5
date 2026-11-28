@@ -20,13 +20,12 @@ class AboutWindow(QWidget):
 
     
         image_label = QLabel()
-        pixmap = QPixmap("HEATTRANS.png")
+        pixmap = QPixmap("HEATTRANS.png.webp")
         image_label.setPixmap(pixmap.scaled(250, 180, Qt.KeepAspectRatio))
         image_label.setAlignment(Qt.AlignCenter)
 
 
         info_label = QLabel("סימולציית מעבר חום בין שני גופים\n"
-            "נוצר במסגרת קורס פיזיקה במחשב\n"
             "מגיש: ינון גבריאל דבי")
         info_label.setAlignment(Qt.AlignCenter)
         info_label.setStyleSheet("font-size: 14px; margin: 10px;")
